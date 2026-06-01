@@ -1,0 +1,72 @@
+package com.saucedemo.tests;
+
+import com.saucedemo.questions.CantidadProductos;
+import com.saucedemo.questions.ConfirmacionCompra;
+import com.saucedemo.tasks.AgregarProductos;
+import com.saucedemo.tasks.Login;
+import com.saucedemo.tasks.RealizarCompra;
+import io.github.bonigarcia.wdm.WebDriverManager;
+import net.serenitybdd.junit5.SerenityJUnit5Extension;
+import net.serenitybdd.screenplay.Actor;
+import net.serenitybdd.screenplay.abilities.BrowseTheWeb;
+import net.serenitybdd.screenplay.actions.Open;
+import net.thucydides.core.annotations.Managed;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.openqa.selenium.By;
+import org.openqa.selenium.Keys;
+import org.openqa.selenium.WebDriver;
+
+import static net.serenitybdd.screenplay.GivenWhenThen.seeThat;
+import static org.hamcrest.Matchers.equalTo;
+
+@ExtendWith(SerenityJUnit5Extension.class)
+public class CompraTest {
+
+    @Managed
+    WebDriver driver;
+
+    Actor actor;
+
+    @BeforeEach
+    public void setUp() {
+        WebDriverManager.chromedriver().setup();
+        actor = Actor.named("Usuario")
+                .whoCan(BrowseTheWeb.with(driver));
+    }
+
+    @Test
+    public void realizarCompraExitosa() throws InterruptedException {
+
+        actor.attemptsTo(
+                Open.browserOn().thePageNamed("webdriver.base.url")
+        );
+        actor.attemptsTo(
+                Login.withCredentials("standard_user", "secret_sauce")
+
+        );
+
+        Thread.sleep(2000);
+        try {
+            org.openqa.selenium.JavascriptExecutor js = (org.openqa.selenium.JavascriptExecutor) driver;
+            js.executeScript("window.focus();");
+            driver.findElement(By.tagName("body")).sendKeys(Keys.ESCAPE);
+        } catch (Exception e) {
+            System.out.println("No se pudo cerrar la alerta: " + e.getMessage());
+        }
+        Thread.sleep(1000);
+
+        actor.attemptsTo(
+                AgregarProductos.alCarrito()
+        );
+
+        actor.should(seeThat(CantidadProductos.alCarrito(), equalTo("2")));
+
+        actor.attemptsTo(
+                RealizarCompra.conDatos("Nicolay", "NOVIKOV", "110111")
+        );
+
+        actor.should(seeThat(ConfirmacionCompra.ConfirmacionCompra(), equalTo("Thank you for your order!")));
+    }
+}

@@ -1,0 +1,82 @@
+CONCLUSIONES - PETSTORE API
+==============================
+
+HALLAZGOS
+----------
+1. La API de PetStore https://petstore.swagger.io/v2 permitió simular
+   un flujo completo de gestión de usuarios, incluyendo creación,
+   búsqueda, actualización y eliminación.
+
+2. Se identificó que el endpoint POST /v2/user retorna código 500
+   en lugar de 400 cuando recibe datos inválidos, lo que indica que
+   el backend no maneja correctamente los errores de validación y
+   expone un error interno del servidor, representando una posible
+   vulnerabilidad de seguridad.
+
+3. Se identificó que el endpoint PUT /v2/user/{username} utiliza el 
+   username del path para identificar al usuario a actualizar, no el 
+   id del body. Por lo tanto, el id enviado en el body no es validado 
+   ni verificado contra el id original del usuario, lo que puede 
+   generar inconsistencias en los datos si no se maneja correctamente 
+   por el consumidor de la API.
+
+4. Se verificó que los endpoints GET y DELETE retornan correctamente
+   404 cuando el usuario no existe.
+
+5. Se implementó la separación de datos de prueba en el archivo
+   usuarioData.json, lo que permitió modificar los datos sin tocar
+   el código de las pruebas, facilitando el mantenimiento.
+
+
+VALIDACIONES
+------------
+1. Se validó la creación de usuario verificando el status 200 y el
+   mensaje de respuesta con el id del usuario.
+
+2. Se validó la búsqueda de usuario verificando el status 200 y los
+   campos username, firstName y email.
+
+3. Se validó la actualización de usuario verificando el status 200
+   y el mensaje de respuesta con el id actualizado.
+
+4. Se validó la búsqueda del usuario actualizado verificando el
+   status 200 y los campos actualizados.
+
+5. Se validó la eliminación de usuario verificando el status 200
+   y el mensaje de respuesta con el username eliminado.
+
+6. Se validó que la API retorna 404 cuando se busca o elimina un
+   usuario que no existe.
+
+7. Se validó que la API retorna 500 cuando se intenta crear un usuario
+   con datos inválidos, confirmando la falta de manejo de errores
+   en el backend.
+
+CONCLUSIONES
+------------
+1. Se implementó el patrón Custom Commands de Cypress para centralizar
+   las llamadas a la API en un solo archivo, logrando un código más
+   limpio y reutilizable.
+
+2. Se utilizaron fixtures para separar los datos de prueba del código,
+   lo que permitió modificar los datos sin tocar los scripts de prueba,
+   facilitando el mantenimiento y la escalabilidad del proyecto.
+
+3. Se utilizó el parámetro "failOnStatusCode: false" para validar
+   respuestas de error de la API sin que Cypress fallara automáticamente,
+   lo que resultó esencial para las pruebas de excepción.
+
+
+5. Se identificó que la API de PetStore tiene deficiencias en la
+   validación de datos de entrada y de integridad de datos.
+
+6. Se estructuró el proyecto para integrarse fácilmente con herramientas
+   de CI/CD ya que la ejecución se realiza mediante comandos npm estándar:
+   npx cypress run
+
+HERRAMIENTAS UTILIZADAS
+------------------------
+- Cypress 15.16.0
+- Node.js v24.15.0
+- Patrón: Custom Commands
+- Fixtures para manejo de datos

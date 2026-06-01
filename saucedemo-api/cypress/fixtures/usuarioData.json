@@ -1,0 +1,33 @@
+{
+    "usuario": {
+        "id": 1001,
+        "username": "Nicolay_novikov",
+        "firstName": "Nicolay",
+        "lastName": "Novikov",
+        "email": "nicolay.novikov@example.com",
+        "password": "password123",
+        "phone": "+1234567890",
+        "userStatus": 1
+    },
+    "usuarioActualizado": {
+        "id": 11,
+        "username": "Nicolay_novikov_updated",
+        "firstName": "Pedro",
+        "lastName": "Novikov",
+        "email": "pedro.novikov@example.com",
+        "password": "password123",
+        "phone": "+1234567890",
+        "userStatus": 1
+    },
+    "usuarioInvalido": {
+        "id": "id_invalido",
+        "username": "",
+        "firstName": "",
+        "lastName": "",
+        "email": "email_invalido",
+        "password": "",
+        "phone": "",
+        "userStatus": "status_invalido"
+    },
+    "usuarioInexistente": "usuario_inexistente_123"
+}

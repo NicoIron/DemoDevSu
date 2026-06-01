@@ -1,0 +1,104 @@
+CONCLUSIONES - SAUCEDEMO E2E
+==============================
+
+HALLAZGOS
+----------
+1. La página https://www.saucedemo.com/ es una aplicación web de prueba
+   que permite simular un flujo completo de compra, incluyendo login,
+   carrito de compras y proceso de pago.
+
+2. Se identificó una alerta del gestor de contraseñas de Google Chrome
+   que interfiere con la ejecución de las pruebas automatizadas. Se resolvió
+   utilizando la clase Robot de Java para simular la tecla Enter a nivel
+   del sistema operativo.
+
+3. Los localizadores de los botones "Add to cart" requieren un índice
+   para diferenciar entre productos, se utilizó xpath con índice dinámico
+   mediante el método .of() de Serenity.
+
+4. El reporte de Serenity BDD se genera correctamente con el comando
+   mvn clean verify en la ruta target/site/serenity/index.html.
+
+5. Se identificaron tres escenarios de excepción en el login:
+   - Usuario incorrecto
+   - Contraseña incorrecta
+   - Campos vacíos
+   Todos retornan mensajes de error descriptivos que fueron validados
+   correctamente en las pruebas automatizadas.
+
+6. La maximización del navegador se configuró mediante
+   driver.manage().window().maximize() en el setUp() del proyecto,
+   ya que el argumento --start-maximized del serenity.conf no tiene
+   efecto con la versión de Chrome 148 utilizada.
+
+VALIDACIONES
+------------
+1. La cantidad de productos en el carrito se valida correctamente mediante
+   la clase CantidadProductos, que verifica que el badge del carrito
+   muestre "2" después de agregar los productos.
+
+2. La confirmación de compra se valida correctamente mediante la clase
+   ConfirmacionCompra, que verifica que el mensaje "Thank you for your order!"
+   se muestre al finalizar el proceso de compra.
+
+3. Los mensajes de error en el login se validan correctamente mediante
+   la clase MensajeError, que verifica que el mensaje de error
+   correspondiente se muestre al ingresar credenciales incorrectas.
+
+4. Todas las validaciones siguen el patrón Screenplay usando Questions,
+   lo que permite separar la lógica de validación de la lógica de
+   ejecución, haciendo el código más limpio y mantenible.
+
+CONCLUSIONES
+------------
+1. El patrón Screenplay permite estructurar el código de automatización
+   de forma limpia y mantenible, separando responsabilidades en:
+   - Tasks: acciones del usuario
+   - Questions: validaciones
+   - UserInterfaces: localizadores
+
+2. La integración de Serenity BDD con Cucumber permite tener escenarios
+   de prueba escritos en lenguaje natural (Gherkin) y reportes detallados
+   con evidencias de cada paso ejecutado.
+
+3. WebDriverManager facilita la gestión del ChromeDriver eliminando la
+   necesidad de descargar y configurar manualmente el driver, ni crear
+   una clase Driver personalizada.
+
+4. El uso de tags en Cucumber permite ejecutar escenarios específicos
+   desde la consola sin necesidad de modificar el código, lo que
+   facilita la ejecución selectiva de pruebas.
+
+5. El archivo serenity.conf permite configurar las capacidades del navegador
+   de forma centralizada, incluyendo opciones de Chrome para deshabilitar
+   el gestor de contraseñas y otras configuraciones necesarias para la
+   ejecución de las pruebas.
+
+6. El archivo serenity.properties permite configurar la URL base de la
+   aplicación de forma centralizada, facilitando el cambio de ambiente
+   sin modificar el código de las pruebas.
+
+7. El flujo de compra en SauceDemo funciona correctamente y fue validado
+   exitosamente mediante pruebas automatizadas E2E, cubriendo tanto
+   escenarios exitosos como escenarios de excepción.
+
+8. El proyecto está estructurado para integrarse fácilmente con herramientas
+   de CI/CD.
+
+   - La ejecución se realiza mediante un comando Maven estándar:
+     mvn clean verify
+
+   - Los reportes se generan automáticamente en una ruta fija:
+     target/site/serenity/index.html
+
+   - Los tags de Cucumber permiten ejecutar subconjuntos de pruebas
+     según el ambiente o etapa del pipeline:
+     mvn clean verify "-Dcucumber.filter.tags=@compra"
+     mvn clean verify "-Dcucumber.filter.tags=@excepciones"
+
+   - El navegador puede configurarse desde consola sin modificar el código:
+     mvn clean verify "-Dwebdriver.driver=firefox"
+
+   - WebDriverManager descarga y configura el driver automáticamente,
+     eliminando la necesidad de instalar drivers manualmente en los
+     agentes de CI/CD.
